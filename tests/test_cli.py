@@ -6,6 +6,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 from openpyxl import Workbook
@@ -76,8 +77,14 @@ class AuditCLI(unittest.TestCase):
         with ZipFile(self.xlsx) as workbook:
             entries = {name: workbook.read(name) for name in workbook.namelist()}
         entry = "xl/worksheets/sheet1.xml"
-        self.assertIn(b"<v></v>", entries[entry])
-        entries[entry] = entries[entry].replace(b"<v></v>", b"<v>123</v>")
+        ns = {"x": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+        xml = ET.fromstring(entries[entry])
+        formula_cell = xml.find(".//x:c[@r='A2']", ns)
+        self.assertIsNotNone(formula_cell.find("x:f", ns))
+        cached_value = formula_cell.find("x:v", ns)
+        self.assertIsNotNone(cached_value)
+        cached_value.text = "123"
+        entries[entry] = ET.tostring(xml, encoding="utf-8")
         with ZipFile(self.xlsx, "w") as workbook:
             for name, data in entries.items():
                 workbook.writestr(name, data)
