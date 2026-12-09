@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spreadsheet-id-audit"
+version = "0.1.0"
+description = "Find identifiers that changed between a CSV and an XLSX worksheet."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = ["openpyxl>=3.1,<4", "defusedxml>=0.7,<1"]
+
+[project.scripts]
+spreadsheet-id-audit = "spreadsheet_id_audit.__main__:main"
+
+[tool.setuptools]
+packages = ["spreadsheet_id_audit"]
